@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1020">
+    <title>Metube | Your Digital Space</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Background -->
+    <div class="background-glow"></div>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="logo">
+            <span class="logo-icon">M</span>
+            <span>Metube</span>
+        </div>
+
+        <nav>
+            <a href="#home">Trang chủ</a>
+            <a href="#games">Games</a>
+            <a href="#videos">Videos</a>
+            <a href="#about">Giới thiệu</a>
+            <a href="Metube-Music-Library-2.0/music.html">Music Library</a>
+        </nav>
+
+        <div class="nav-actions">
+            <button id="themeButton" class="icon-button" title="Đổi giao diện">☀</button>
+            <button class="login-button">Đăng nhập</button>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main id="home">
+
+        <!-- Hero -->
+        <section class="hero">
+            <div class="hero-content">
+                <span class="tag">WELCOME TO METUBE</span>
+
+                <h1>
+                    Explore your
+                    <span>digital universe.</span>
+                </h1>
+
+                <p>
+                    Một không gian dành cho gaming, công nghệ,
+                    video và những điều thú vị.
+                </p>
+
+                <div class="search-box">
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Tìm kiếm trên Metube..."
+                    >
+
+                    <button id="searchButton">Tìm kiếm</button>
+                </div>
+
+                <div class="hero-buttons">
+                    <a href="#games" class="primary-button">Khám phá</a>
+                    <a href="#about" class="secondary-button">Tìm hiểu</a>
+                </div>
+            </div>
+
+            <div class="hero-card">
+                <div class="clock-card">
+                    <span class="clock-label">LOCAL TIME</span>
+                    <h2 id="clock">00:00:00</h2>
+                    <p id="date">Loading...</p>
+                </div>
+
+                <div class="welcome-card">
+                    <span>✦</span>
+                    <h3>Welcome back!</h3>
+                    <p>Enjoy your time on Metube.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="section" id="games">
+            <div class="section-heading">
+                <div>
+                    <span class="tag">DISCOVER</span>
+                    <h2>Explore Metube</h2>
+                </div>
+                <p>Khám phá những nội dung thú vị.</p>
+            </div>
+
+            <div class="feature-grid">
+
+                <article class="feature-card">
+                    <div class="card-icon">🎮</div>
+                    <span class="card-category">GAMING</span>
+                    <h3>Gaming Zone</h3>
+                    <p>Khám phá thế giới game và những trải nghiệm mới.</p>
+                    <a href="#games">Explore →</a>
+                </article>
+
+                <article class="feature-card">
+                    <div class="card-icon">📺</div>
+                    <span class="card-category">ENTERTAINMENT</span>
+                    <h3>Video Center</h3>
+                    <p>Không gian dành cho video và nội dung giải trí.</p>
+                    <a href="#videos">Explore →</a>
+                </article>
+
+                <article class="feature-card">
+                    <div class="card-icon">⚡</div>
+                    <span class="card-category">MINI GAME</span>
+                    <h3>Quick Challenge</h3>
+                    <p>Thử sức với những trò chơi nhỏ ngay trên website.</p>
+                    <a href="#minigame">Explore →</a>
+                </article>
+
+                <article class="feature-card">
+                    <div class="card-icon">🌌</div>
+                    <span class="card-category">COMMUNITY</span>
+                    <h3>My Universe</h3>
+                    <p>Những nội dung và sở thích được tổng hợp tại đây.</p>
+                    <a href="#about">Explore →</a>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Video -->
+        <section class="section" id="videos">
+            <div class="section-heading">
+                <div>
+                    <span class="tag">MEDIA</span>
+                    <h2>Video Center</h2>
+                </div>
+            </div>
+
+            <div class="video-placeholder">
+                <div class="video-content">
+                    <span class="video-icon">▶</span>
+                    <h3>Your video space</h3>
+                    <p>Video sẽ được bổ sung trong phiên bản tiếp theo.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mini Game -->
+        <section class="section" id="minigame">
+            <div class="section-heading">
+                <div>
+                    <span class="tag">PLAY</span>
+                    <h2>Quick Click</h2>
+                </div>
+            </div>
+
+            <div class="game-card">
+                <p>Nhấn nút bên dưới và thử phản xạ của bạn!</p>
+                <button id="gameButton">Bắt đầu</button>
+                <h3 id="gameResult">Ready?</h3>
+            </div>
+        </section>
+
+        <!-- About -->
+        <section class="section about-section" id="about">
+            <span class="tag">ABOUT</span>
+            <h2>Welcome to Metube.</h2>
+            <p>
+                Metube là không gian cá nhân dành cho giải trí,
+                gaming, khám phá và công nghệ.
+            </p>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 Metube · Built with creativity.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
