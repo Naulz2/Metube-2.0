@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Metube Music Library - thư viện video YouTube cá nhân.">
+  <title>Music Library | Metube</title>
+  <link rel="stylesheet" href="music.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="music.html" aria-label="Metube Music Library - Trang chủ">
+        <span class="brand-mark">M</span>
+        <span class="brand-copy"><strong>Metube</strong><small>MUSIC LIBRARY</small></span>
+      </a>
+
+      <div class="sidebar-label">THƯ VIỆN</div>
+      <nav class="side-nav" aria-label="Điều hướng thư viện">
+        <button class="nav-item active" type="button" data-view="all" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">▦</span><span>Tất cả video</span><span class="nav-count" id="allCount">0</span>
+        </button>
+        <button class="nav-item" type="button" data-view="favorites">
+          <span class="nav-icon heart-icon" aria-hidden="true">♥</span><span>Yêu thích</span><span class="nav-count" id="favoriteCount">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="storage-card">
+          <span class="storage-icon" aria-hidden="true">▤</span>
+          <div><strong>Thư viện cá nhân</strong><p>Dữ liệu lưu trên trình duyệt này.</p></div>
+        </div>
+        <div class="sidebar-foot">METUBE · MUSIC LIBRARY 2.0</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="menuButton" type="button" aria-label="Mở menu">☰</button>
+        <div class="breadcrumb"><span>Metube</span><span class="breadcrumb-divider">/</span><strong>Music Library</strong></div>
+        <div class="top-actions">
+          <button class="icon-button" id="themeButton" type="button" aria-label="Chuyển giao diện sáng tối" title="Chuyển giao diện">☼</button>
+          <a class="button button-secondary profile-link" href="Auth/profile.html"><span aria-hidden="true">◉</span> Tài khoản</a>
+          <button class="button button-secondary export-button" id="exportButton" type="button"><span aria-hidden="true">↓</span> Xuất dữ liệu</button>
+          <button class="button button-primary" id="openAddButton" type="button"><span aria-hidden="true">＋</span> Thêm video</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </div>
+      </header>
+
+      <section class="welcome-section">
+        <div class="welcome-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> KHÔNG GIAN ÂM NHẠC CỦA BẠN</div>
+          <h1>Music <span>Library.</span></h1>
+          <p>Lưu giữ và khám phá những video bạn yêu thích, tất cả trong một nơi.</p>
+        </div>
+        <div class="welcome-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+          <div class="art-disc"><span>♪</span></div>
+          <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Thống kê thư viện">
+        <article class="stat-card"><div class="stat-top"><span>TỔNG VIDEO</span><span class="stat-icon blue">▦</span></div><strong id="totalStat">0</strong><small>Video trong thư viện</small></article>
+        <article class="stat-card"><div class="stat-top"><span>YÊU THÍCH</span><span class="stat-icon pink">♥</span></div><strong id="favoriteStat">0</strong><small>Video đã đánh dấu</small></article>
+        <article class="stat-card"><div class="stat-top"><span>ĐANG HIỂN THỊ</span><span class="stat-icon violet">◫</span></div><strong id="visibleStat">0</strong><small>Kết quả hiện tại</small></article>
+      </section>
+
+      <section class="library-section" aria-labelledby="libraryTitle">
+        <div class="section-heading">
+          <div><div class="eyebrow">YOUR COLLECTION</div><h2 id="libraryTitle">Tất cả video</h2></div>
+          <div class="section-note" id="resultLabel">Đang tải thư viện...</div>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-box" for="searchInput">
+            <span aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="Tìm theo tên hoặc Video ID..." autocomplete="off">
+            <button id="clearSearch" type="button" aria-label="Xóa nội dung tìm kiếm" hidden>×</button>
+          </label>
+          <label class="sort-control" for="sortSelect"><span>Sắp xếp</span>
+            <select id="sortSelect">
+              <option value="newest">Mới thêm trước</option>
+              <option value="oldest">Cũ trước</option>
+              <option value="name">Tên A–Z</option>
+            </select>
+          </label>
+          <button class="button button-secondary import-button" id="importButton" type="button"><span aria-hidden="true">↑</span> Nhập dữ liệu</button>
+        </div>
+
+        <div class="video-grid" id="videoGrid" aria-live="polite"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-icon">♫</div>
+          <h3 id="emptyTitle">Chưa có video nào</h3>
+          <p id="emptyMessage">Thêm video YouTube đầu tiên để bắt đầu xây dựng thư viện của bạn.</p>
+          <button class="button button-primary" id="emptyAddButton" type="button">＋ Thêm video đầu tiên</button>
+        </div>
+      </section>
+
+      <footer class="page-footer"><span>© <span id="yearNow"></span> Metube Music Library</span><span>Dữ liệu được lưu cục bộ trên trình duyệt</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="videoModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header"><div><div class="eyebrow">YOUR COLLECTION</div><h2 id="modalTitle">Thêm video mới</h2></div><button class="icon-button close-modal" type="button" data-close-modal aria-label="Đóng">×</button></div>
+      <form id="videoForm" novalidate>
+        <label class="field-label" for="personName">Tên người / tên video</label>
+        <input class="text-input" id="personName" name="personName" type="text" maxlength="80" placeholder="Ví dụ: Nguyễn Luân" required>
+        <label class="field-label" for="youtubeUrl">Đường dẫn YouTube hoặc Video ID</label>
+        <input class="text-input" id="youtubeUrl" name="youtubeUrl" type="text" maxlength="500" placeholder="https://youtu.be/xxxxxxxxxxx" required>
+        <p class="field-hint">Hỗ trợ link youtu.be, youtube.com/watch, Shorts và Video ID 11 ký tự.</p>
+        <p class="form-error" id="formError" role="alert" hidden></p>
+        <div class="modal-actions"><button class="button button-secondary" type="button" data-close-modal>Hủy</button><button class="button button-primary" type="submit" id="saveVideoButton">Lưu video</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="music.js"></script>
+</body>
+</html>
