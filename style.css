@@ -490,3 +490,78 @@ body.light .navbar {
         width: 100%;
     }
 }
+/* ==========================
+   USER ACCOUNT
+   ========================== */
+
+.user-menu {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-menu[hidden] {
+    display: none;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: white;
+    font-weight: 700;
+    font-size: 17px;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 160px;
+}
+
+.user-details strong {
+    font-size: 13px;
+    color: var(--text);
+}
+
+.user-details span {
+    font-size: 11px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.logout-button {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background: var(--accent);
+    color: white;
+}
+
+@media (max-width: 650px) {
+    .user-menu {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .user-details {
+        max-width: 120px;
+    }
+}

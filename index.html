@@ -27,10 +27,41 @@
             <a href="#about">Giới thiệu</a>
             <a href="Metube-Music-Library-2.0/music.html">Music Library</a>
         </nav>
+    
 
         <div class="nav-actions">
-            <button id="themeButton" class="icon-button" title="Đổi giao diện">☀</button>
-            <a href="Metube-Auth-Redesign/Auth.html" class="login-button">Đăng nhập</a>
+
+            <button id="themeButton"
+                    class="icon-button"
+                    title="Đổi giao diện">☀</button>
+
+            <!-- Khi chưa đăng nhập -->
+            <a href="Metube-Auth-Redesign/Auth.html"
+                class="login-button"
+                id="loginLink">
+                Đăng nhập
+            </a>
+
+            <!-- Khi đã đăng nhập -->
+            <div class="user-menu" id="userMenu" hidden>
+
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">M</div>
+
+                    <div class="user-details">
+                        <strong id="accountName">Thành viên</strong>
+                        <span id="accountEmail"></span>
+                    </div>
+                </div>
+
+                <button id="logoutButton"
+                        class="logout-button"
+                        type="button">
+                    Đăng xuất
+                </button>
+
+            </div>
+
         </div>
     </header>
 
@@ -181,6 +212,6 @@
         <p>© 2026 Metube · Built with creativity.</p>
     </footer>
 
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
 </body>
 </html>

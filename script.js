@@ -2,6 +2,28 @@
 // METUBE 2.0
 // ========================
 
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyAwZwV2ZVf3hekYUmvkTp40htSQuYqkv6U',
+  authDomain: 'metube-2-0.firebaseapp.com',
+  projectId: 'metube-2-0',
+  storageBucket: 'metube-2-0.firebasestorage.app',
+  messagingSenderId: '483085297979',
+  appId: '1:483085297979:web:c136c2b3e7b096c1aeaf1e'
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
 // CLOCK
 
 function updateClock() {
@@ -100,3 +122,77 @@ if (gameButton && gameResult) {
         gameButton.textContent = "Thử lại";
     });
 }
+// ==============================
+// FIREBASE USER AUTHENTICATION
+// ==============================
+
+const loginLink = document.getElementById("loginLink");
+const userMenu = document.getElementById("userMenu");
+
+const userAvatar = document.getElementById("userAvatar");
+const accountName = document.getElementById("accountName");
+const accountEmail = document.getElementById("accountEmail");
+
+const logoutButton = document.getElementById("logoutButton");
+
+// Theo dõi trạng thái tài khoản
+onAuthStateChanged(auth, (user) => {
+
+    if (user) {
+
+        // ĐÃ ĐĂNG NHẬP
+
+        loginLink.hidden = true;
+        userMenu.hidden = false;
+
+        const name = user.displayName ||
+            user.email?.split("@")[0] ||
+            "Thành viên";
+
+        accountName.textContent = name;
+        accountEmail.textContent = user.email || "";
+
+        userAvatar.textContent =
+            name.charAt(0).toUpperCase();
+
+        console.log("Metube: Đã đăng nhập", user.uid);
+
+    } else {
+
+        // CHƯA ĐĂNG NHẬP
+
+        loginLink.hidden = false;
+        userMenu.hidden = true;
+
+        console.log("Metube: Chưa đăng nhập");
+    }
+});
+
+// ĐĂNG XUẤT
+logoutButton.addEventListener("click", async () => {
+
+    const confirmed = confirm(
+        "Bạn có chắc muốn đăng xuất khỏi Metube?"
+    );
+
+    if (!confirmed) return;
+
+    logoutButton.disabled = true;
+
+    try {
+
+        await signOut(auth);
+
+        alert("Bạn đã đăng xuất thành công!");
+
+    } catch (error) {
+
+        console.error("Logout error:", error);
+
+        alert("Đăng xuất thất bại. Vui lòng thử lại.");
+
+    } finally {
+
+        logoutButton.disabled = false;
+    }
+});
