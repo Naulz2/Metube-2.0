@@ -571,3 +571,18 @@ body.light .navbar {
 #userMenu[hidden] {
     display: none !important;
 }
+
+.profile-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    white-space: nowrap;
+}
+
+.profile-link:hover {
+    background: var(--card);
+}
