@@ -565,3 +565,9 @@ body.light .navbar {
         max-width: 120px;
     }
 }
+
+/* Sửa lỗi hiển thị đồng thời Đăng nhập và tài khoản */
+#loginLink[hidden],
+#userMenu[hidden] {
+    display: none !important;
+}
