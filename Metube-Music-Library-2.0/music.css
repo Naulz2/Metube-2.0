@@ -240,3 +240,108 @@ body.light .welcome-copy h1 span { color: #6478d9; }
 }
 @media (max-width: 390px) { .video-card { grid-template-columns: 1fr; } .video-frame { aspect-ratio: 16 / 9; } .stats-grid { grid-template-columns: 1fr 1fr; } .stat-card:last-child { grid-column: span 2; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+
+/* Metube redesign palette: trung tính, xanh xám nhẹ, đồng bộ trang chủ */
+:root {
+  --bg: #171b22;
+  --surface: #222a34;
+  --surface-2: #28323e;
+  --surface-3: #313d49;
+  --text: #edf1f5;
+  --muted: #a6b0bc;
+  --muted-2: #7d8997;
+  --line: rgba(218, 228, 238, .12);
+  --accent: #91b7c9;
+  --accent-2: #6e9db1;
+  --pink: #d79aab;
+  --shadow: 0 18px 48px rgba(0,0,0,.2);
+}
+.sidebar { background: #141a21; }
+.brand-mark { background: linear-gradient(135deg, #58829a, #91b7c9); box-shadow: 0 8px 20px rgba(94,143,165,.18); }
+.nav-item.active { color: #dcecf1; border-color: rgba(145,183,201,.2); background: rgba(145,183,201,.12); }
+.nav-icon { color: var(--accent); }
+.storage-icon { color: var(--accent); }
+.welcome-section { border-color: var(--line); background: linear-gradient(115deg, #263640, #25313a 60%, #293540); }
+.eyebrow, .welcome-copy h1 span { color: #b6d0db; }
+.eyebrow-dot { background: #9bc6b0; box-shadow: 0 0 10px rgba(155,198,176,.45); }
+.art-orbit { border-color: rgba(190,216,226,.22); }
+.art-disc { border-color: rgba(181,211,220,.3); background: radial-gradient(circle at 35% 30%, #b4d0dc, #6e98a8 48%, #314a58 75%); box-shadow: 0 0 45px rgba(145,183,201,.18), inset 0 0 22px rgba(21,35,44,.4); }
+.art-disc::before { border-color: rgba(19,35,44,.75); background: #d5e6eb; }
+.art-spark { color: #c2dce4; text-shadow: 0 0 12px rgba(194,220,228,.4); }
+.button-primary { color: #13232b; background: var(--accent); box-shadow: none; }
+.button-secondary { color: var(--text); }
+.stat-card { background: var(--surface); }
+.stat-icon.blue { color: #a9d0df; background: rgba(145,183,201,.14); }
+.stat-icon.pink { color: #e3a9ba; background: rgba(215,154,171,.13); }
+.stat-icon.violet { color: #b5c8d1; background: rgba(145,183,201,.13); }
+.video-card { background: var(--surface); }
+.video-thumb:hover .play-overlay { background: rgba(75,119,139,.88); }
+.card-action:hover { border-color: rgba(145,183,201,.38); color: #dcecf1; background: rgba(145,183,201,.08); }
+.empty-icon { background: rgba(145,183,201,.13); color: #b7d3dd; }
+.text-input:focus { border-color: rgba(145,183,201,.65); box-shadow: 0 0 0 3px rgba(145,183,201,.1); }
+.toast { border-color: rgba(145,183,201,.22); background: #273640; }
+body.light { --bg: #f3f5f6; --surface: #fff; --surface-2: #e9eff2; --surface-3: #dfe7eb; --text: #202a31; --muted: #5e6d77; --muted-2: #84919a; --line: rgba(35,54,66,.13); --accent: #47778d; --accent-2: #6e9db1; --pink: #bc7189; --shadow: 0 18px 48px rgba(49,69,80,.1); }
+body.light .sidebar { background: #fff; }
+body.light .brand-mark { background: linear-gradient(135deg, #47778d, #8eb7c8); }
+body.light .nav-item.active { color: #315d70; background: #e9f1f4; border-color: #d7e5eb; }
+body.light .welcome-section { background: linear-gradient(115deg, #e2edf1, #e9eff1 60%, #eef1f2); }
+body.light .welcome-copy p { color: #52636c; }
+body.light .welcome-copy h1 { color: #243139; }
+body.light .welcome-copy h1 span { color: #47778d; }
+body.light .modal { background: #fff; border-color: #dce5e9; }
+body.light .modal-header h2, body.light .field-label { color: #344b57; }
+body.light .text-input { color: #25343c; background: #f7f9fa; border-color: #dce5e9; }
+body.light .card-name { color: #273943; }
+body.light .card-action { color: #5d6c74; }
+body.light .sort-control select { background: #fff; color: #46565f; }
+
+
+/* Account and cloud synchronization status */
+.music-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 190px;
+  padding: 5px 9px 5px 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.music-account[hidden], #musicLoginLink[hidden], #musicProfileLink[hidden], #musicLogoutButton[hidden] {
+  display: none !important;
+}
+.music-avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #10232a;
+  font-size: 13px;
+  font-weight: 800;
+}
+.music-account-copy { display: grid; gap: 2px; min-width: 0; }
+.music-account-copy strong, .music-account-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.music-account-copy strong { color: var(--text); font-size: 10px; }
+.music-account-copy small { color: var(--muted-2); font-size: 9px; }
+.cloud-status-line { display: flex; align-items: center; gap: 7px; }
+.cloud-status-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: #d7a65b; }
+.cloud-status-dot.online { background: #5fbd91; box-shadow: 0 0 0 4px rgba(95,189,145,.10); }
+.cloud-status-dot.offline { background: #d7a65b; }
+.cloud-status-dot.error { background: #d97979; }
+body.light .music-account { background: #fff; }
+body.light .music-avatar { color: #fff; }
+@media (max-width: 600px) {
+  .music-account { max-width: 125px; }
+  .music-account-copy small { display: none; }
+  .top-actions #musicProfileLink, .top-actions #musicLogoutButton { display: none; }
+  .top-actions #musicLoginLink { padding: 0 9px; font-size: 9px; }
+}

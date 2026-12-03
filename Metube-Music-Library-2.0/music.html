@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b1020">
   <meta name="description" content="Metube Music Library - thư viện video YouTube cá nhân.">
-  <title>Music Library | Metube</title>
+  <title>Thư viện nhạc | Metube</title>
   <link rel="stylesheet" href="music.css">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="music.html" aria-label="Metube Music Library - Trang chủ">
+      <a class="brand" href="../index.html" aria-label="Quay về trang chủ Metube">
         <span class="brand-mark">M</span>
-        <span class="brand-copy"><strong>Metube</strong><small>MUSIC LIBRARY</small></span>
+        <span class="brand-copy"><strong>Metube</strong><small>QUAY VỀ TRANG CHỦ</small></span>
       </a>
 
       <div class="sidebar-label">THƯ VIỆN</div>
@@ -29,7 +29,7 @@
       <div class="sidebar-bottom">
         <div class="storage-card">
           <span class="storage-icon" aria-hidden="true">▤</span>
-          <div><strong>Thư viện cá nhân</strong><p>Dữ liệu lưu trên trình duyệt này.</p></div>
+          <div><strong>Đồng bộ thư viện</strong><p id="cloudStatusText">Đang kiểm tra tài khoản…</p></div>
         </div>
         <div class="sidebar-foot">METUBE · MUSIC LIBRARY 2.0</div>
       </div>
@@ -38,10 +38,20 @@
     <main class="main-content">
       <header class="topbar">
         <button class="mobile-menu icon-button" id="menuButton" type="button" aria-label="Mở menu">☰</button>
-        <div class="breadcrumb"><span>Metube</span><span class="breadcrumb-divider">/</span><strong>Music Library</strong></div>
+        <div class="breadcrumb"><a href="../index.html">Metube</a><span class="breadcrumb-divider">/</span><strong>Thư viện nhạc</strong></div>
         <div class="top-actions">
           <button class="icon-button" id="themeButton" type="button" aria-label="Chuyển giao diện sáng tối" title="Chuyển giao diện">☼</button>
-          <a class="button button-secondary profile-link" href="Auth/profile.html"><span aria-hidden="true">◉</span> Tài khoản</a>
+          <div class="music-account" id="musicAccount" hidden>
+            <span class="music-avatar" id="musicAvatar">M</span>
+            <span class="music-account-copy">
+              <strong id="musicUserName">Thành viên</strong>
+              <small id="musicUserEmail"></small>
+            </span>
+          </div>
+          <a class="button button-secondary" id="musicLoginLink" href="../Metube-Auth-Redesign/Auth.html">Đăng nhập</a>
+          <a class="button button-secondary profile-link" id="musicProfileLink" href="../Metube-Auth-Redesign/Profile.html" hidden>Hồ sơ</a>
+          <button class="button button-secondary" id="musicLogoutButton" type="button" hidden>Đăng xuất</button>
+          <a class="button button-secondary profile-link" href="../index.html"><span aria-hidden="true">←</span> Trang chủ</a>
           <button class="button button-secondary export-button" id="exportButton" type="button"><span aria-hidden="true">↓</span> Xuất dữ liệu</button>
           <button class="button button-primary" id="openAddButton" type="button"><span aria-hidden="true">＋</span> Thêm video</button>
           <input id="importFile" type="file" accept="application/json,.json" hidden>
@@ -98,7 +108,7 @@
         </div>
       </section>
 
-      <footer class="page-footer"><span>© <span id="yearNow"></span> Metube Music Library</span><span>Dữ liệu được lưu cục bộ trên trình duyệt</span></footer>
+      <footer class="page-footer"><span>© <span id="yearNow"></span> Metube Music Library</span><span id="footerSyncText">Đăng nhập để đồng bộ thư viện trên nhiều thiết bị.</span></footer>
     </main>
   </div>
 
@@ -118,6 +128,6 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="music.js"></script>
+  <script type="module" src="music.js"></script>
 </body>
 </html>

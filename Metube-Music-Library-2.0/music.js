@@ -1,8 +1,51 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDocs,
+  writeBatch,
+  Timestamp,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+// Copy the EXACT Web App config from your working Auth.js.
+// Never paste a Firebase Admin SDK key or Service Account JSON here.
+const firebaseConfig = {
+  apiKey: 'AIzaSyAwZwV2ZVf3hekYUmvkTp40htSQuYqkv6U',
+  authDomain: 'metube-2-0.firebaseapp.com',
+  projectId: 'metube-2-0',
+  storageBucket: 'metube-2-0.firebasestorage.app',
+  messagingSenderId: '483085297979',
+  appId: '1:483085297979:web:c136c2b3e7b096c1aeaf1e'
+};
+
+const firebaseConfigReady = ["apiKey", "authDomain", "projectId", "appId"].every((key) => {
+  const value = firebaseConfig[key];
+  return typeof value === "string" && value.trim() && !value.startsWith("YOUR_");
+});
+
+let firebaseAuth = null;
+let firestoreDb = null;
+if (firebaseConfigReady) {
+  const firebaseApp = initializeApp(firebaseConfig);
+  firebaseAuth = getAuth(firebaseApp);
+  firestoreDb = getFirestore(firebaseApp);
+}
+
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "metube.musicLibrary.v2";
-  const THEME_KEY = "metube.musicLibrary.theme";
+  const LEGACY_STORAGE_KEY = "metube.musicLibrary.v2";
+  const GUEST_STORAGE_KEY = "metube.musicLibrary.guest.v3";
+  const USER_STORAGE_PREFIX = "metube.musicLibrary.user.v3.";
+  const THEME_KEY = "metube.theme";
+  const MAX_VIDEOS = 200;
 
   // Giữ lại 20 video mẫu từ file music.html ban đầu.
   const defaultVideos = [
@@ -38,10 +81,21 @@
     modal: $("#videoModal"), modalTitle: $("#modalTitle"), form: $("#videoForm"),
     personName: $("#personName"), youtubeUrl: $("#youtubeUrl"), formError: $("#formError"),
     saveButton: $("#saveVideoButton"), themeButton: $("#themeButton"), toast: $("#toast"),
-    importFile: $("#importFile")
+    importFile: $("#importFile"),
+    cloudStatus: $("#cloudStatusText"),
+    footerSyncText: $("#footerSyncText"),
+    musicAccount: $("#musicAccount"),
+    musicAvatar: $("#musicAvatar"),
+    musicUserName: $("#musicUserName"),
+    musicUserEmail: $("#musicUserEmail"),
+    musicLoginLink: $("#musicLoginLink"),
+    musicProfileLink: $("#musicProfileLink"),
+    musicLogoutButton: $("#musicLogoutButton")
   };
 
-  let videos = loadVideos();
+  let currentUser = null;
+  let storageKey = GUEST_STORAGE_KEY;
+  let videos = loadVideos(storageKey, true);
   let currentView = "all";
   let editingId = null;
   let toastTimer = null;
@@ -66,12 +120,24 @@
     };
   }
 
-  function loadVideos() {
+  function parseStoredVideos(raw) {
+    if (!raw) return null;
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved !== null) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed.map(normalizeVideo).filter(Boolean);
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(normalizeVideo).filter(Boolean) : null;
+    } catch (error) {
+      console.warn("Không thể đọc dữ liệu Music Library:", error);
+      return null;
+    }
+  }
+
+  function loadVideos(key, allowLegacyFallback = false) {
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null) return parseStoredVideos(saved) || [];
+      if (allowLegacyFallback) {
+        const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacy !== null) return parseStoredVideos(legacy) || [];
       }
     } catch (error) {
       console.warn("Không thể đọc dữ liệu Music Library:", error);
@@ -79,15 +145,170 @@
     return defaultVideos.map((item) => normalizeVideo({ ...item, id: makeId(), favorite: false, createdAt: Date.now() }));
   }
 
-  function saveVideos() {
+  function readLegacyLibrary() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(videos));
+      const guestCopy = parseStoredVideos(localStorage.getItem(GUEST_STORAGE_KEY));
+      if (guestCopy && guestCopy.length) return guestCopy;
+      const legacyCopy = parseStoredVideos(localStorage.getItem(LEGACY_STORAGE_KEY));
+      if (legacyCopy && legacyCopy.length) return legacyCopy;
+    } catch (error) {
+      console.warn("Không thể đọc thư viện cũ:", error);
+    }
+    return null;
+  }
+
+  function saveLocalVideos() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(videos));
       return true;
     } catch (error) {
-      console.error("Không thể lưu Music Library:", error);
-      showToast("Trình duyệt không thể lưu dữ liệu. Hãy kiểm tra dung lượng lưu trữ.");
+      console.error("Không thể lưu Music Library trên thiết bị:", error);
+      showToast("Trình duyệt không thể lưu dữ liệu cục bộ. Hãy kiểm tra dung lượng lưu trữ.");
       return false;
     }
+  }
+
+  function setCloudStatus(message, state = "offline") {
+    if (elements.cloudStatus) elements.cloudStatus.textContent = message;
+    if (elements.footerSyncText) elements.footerSyncText.textContent = message;
+    const card = document.querySelector(".storage-card");
+    if (card) {
+      let dot = card.querySelector(".cloud-status-dot");
+      if (!dot) {
+        dot = document.createElement("span");
+        dot.className = "cloud-status-dot";
+        const icon = card.querySelector(".storage-icon");
+        if (icon) icon.insertAdjacentElement("afterend", dot);
+      }
+      dot.className = `cloud-status-dot ${state}`;
+    }
+  }
+
+  function updateAccountUI(user) {
+    const signedIn = Boolean(user);
+    elements.musicAccount.hidden = !signedIn;
+    elements.musicLoginLink.hidden = signedIn;
+    elements.musicProfileLink.hidden = !signedIn;
+    elements.musicLogoutButton.hidden = !signedIn;
+    if (user) {
+      const displayName = user.displayName || user.email?.split("@")[0] || "Thành viên";
+      elements.musicAvatar.textContent = displayName.trim().charAt(0).toUpperCase() || "M";
+      elements.musicUserName.textContent = displayName;
+      elements.musicUserEmail.textContent = user.email || "";
+    }
+  }
+
+  async function writeLibraryToCloud() {
+    if (!currentUser || !firestoreDb) return false;
+    if (videos.length > MAX_VIDEOS) {
+      throw new Error(`Thư viện hiện giới hạn ${MAX_VIDEOS} video để đồng bộ an toàn.`);
+    }
+
+    const libraryRef = collection(firestoreDb, "users", currentUser.uid, "musicLibrary");
+    const existing = await getDocs(libraryRef);
+    const currentIds = new Set(videos.map((video) => video.id));
+    const batch = writeBatch(firestoreDb);
+
+    existing.forEach((snapshot) => {
+      if (!currentIds.has(snapshot.id)) batch.delete(snapshot.ref);
+    });
+
+    videos.forEach((video) => {
+      const videoRef = doc(firestoreDb, "users", currentUser.uid, "musicLibrary", video.id);
+      const createdAt = Timestamp.fromMillis(Number(video.createdAt) || Date.now());
+      batch.set(videoRef, {
+        id: video.id,
+        name: video.name,
+        videoId: video.videoId,
+        favorite: video.favorite === true,
+        createdAt,
+        updatedAt: serverTimestamp()
+      });
+    });
+
+    await batch.commit();
+    return true;
+  }
+
+  async function saveVideos() {
+    saveLocalVideos();
+    if (!currentUser || !firestoreDb) return false;
+
+    try {
+      await writeLibraryToCloud();
+      setCloudStatus("Đã đồng bộ lên tài khoản", "online");
+      return true;
+    } catch (error) {
+      console.error("Đồng bộ Music Library thất bại:", error);
+      setCloudStatus("Chưa đồng bộ – kiểm tra Firestore Rules/mạng", "error");
+      throw error;
+    }
+  }
+
+  async function loadUserLibrary(user) {
+    const userStorageKey = `${USER_STORAGE_PREFIX}${user.uid}`;
+    const libraryRef = collection(firestoreDb, "users", user.uid, "musicLibrary");
+    setCloudStatus("Đang tải thư viện từ Cloud Firestore…", "offline");
+
+    const snapshot = await getDocs(libraryRef);
+    if (snapshot.empty) {
+      const cachedForThisUser = parseStoredVideos(localStorage.getItem(userStorageKey));
+      const oldLocalLibrary = cachedForThisUser?.length ? cachedForThisUser : readLegacyLibrary();
+
+      if (oldLocalLibrary?.length) {
+        const shouldMigrate = window.confirm(
+          `Tìm thấy ${oldLocalLibrary.length} video đã lưu trên trình duyệt này. Bạn có muốn chuyển chúng vào thư viện riêng của tài khoản đang đăng nhập không?\n\nChọn Hủy để bắt đầu bằng 20 video mẫu.`
+        );
+        videos = shouldMigrate
+          ? oldLocalLibrary
+          : defaultVideos.map((item) => normalizeVideo({ ...item, id: makeId(), favorite: false, createdAt: Date.now() }));
+      } else {
+        videos = defaultVideos.map((item) => normalizeVideo({ ...item, id: makeId(), favorite: false, createdAt: Date.now() }));
+      }
+
+      storageKey = userStorageKey;
+      await writeLibraryToCloud();
+      saveLocalVideos();
+      showToast(`Đã khởi tạo thư viện Cloud với ${videos.length} video.`);
+    } else {
+      videos = snapshot.docs.map((item) => {
+        const data = item.data();
+        return normalizeVideo({
+          ...data,
+          id: item.id,
+          createdAt: data.createdAt?.toMillis ? data.createdAt.toMillis() : Number(data.createdAt)
+        });
+      }).filter(Boolean);
+      storageKey = userStorageKey;
+      saveLocalVideos();
+    }
+
+    setCloudStatus("Đã đồng bộ tài khoản – dùng được trên nhiều thiết bị", "online");
+    render();
+  }
+
+  function handleAuthState(user) {
+    currentUser = user || null;
+    updateAccountUI(currentUser);
+
+    if (!currentUser) {
+      storageKey = GUEST_STORAGE_KEY;
+      videos = loadVideos(storageKey, true);
+      setCloudStatus("Khách: dữ liệu chỉ lưu trên thiết bị này", "offline");
+      render();
+      return;
+    }
+
+    loadUserLibrary(currentUser).catch((error) => {
+      console.error("Không thể tải thư viện Cloud:", error);
+      storageKey = `${USER_STORAGE_PREFIX}${currentUser.uid}`;
+      videos = loadVideos(storageKey, false);
+      setCloudStatus("Không tải được Cloud – kiểm tra Rules và kết nối", "error");
+      showToast(error.code === "permission-denied"
+        ? "Firestore từ chối truy cập. Hãy cập nhật Rules theo file firestore.rules."
+        : "Không thể tải thư viện Cloud. Kiểm tra mạng và thử tải lại.");
+      render();
+    });
   }
 
   function showToast(message) {
@@ -313,7 +534,7 @@
     elements.formError.hidden = true;
   }
 
-  function saveVideo(event) {
+  async function saveVideo(event) {
     event.preventDefault();
     const name = elements.personName.value.trim();
     const rawUrl = elements.youtubeUrl.value.trim();
@@ -327,35 +548,53 @@
       if (!video) return closeModal();
       video.name = name;
       video.videoId = videoId;
-      showToast("Đã cập nhật video.");
+      // Thông báo sẽ hiển thị sau khi lưu cục bộ/Cloud hoàn tất.
     } else {
       videos.unshift({ id: makeId(), name, videoId, favorite: false, createdAt: Date.now() });
-      showToast("Đã thêm video vào thư viện.");
+      // Thông báo sẽ hiển thị sau khi lưu cục bộ/Cloud hoàn tất.
     }
 
-    saveVideos();
+    const wasEditing = Boolean(editingId);
     closeModal();
-    if (currentView === "favorites" && !editingId) currentView = "all";
+    if (currentView === "favorites" && !wasEditing) currentView = "all";
     render();
+    try {
+      const synced = await saveVideos();
+      showToast(wasEditing
+        ? (synced ? "Đã cập nhật và đồng bộ video." : "Đã cập nhật video trên thiết bị.")
+        : (synced ? "Đã thêm video và đồng bộ lên Cloud." : "Đã thêm video trên thiết bị."));
+    } catch (error) {
+      showToast("Đã lưu trên thiết bị, nhưng Cloud chưa cập nhật. Hãy kiểm tra Rules.");
+    }
   }
 
-  function toggleFavorite(id) {
+  async function toggleFavorite(id) {
     const video = videos.find((item) => item.id === id);
     if (!video) return;
     video.favorite = !video.favorite;
-    saveVideos();
     render();
-    showToast(video.favorite ? "Đã thêm vào yêu thích." : "Đã bỏ khỏi yêu thích.");
+    try {
+      const synced = await saveVideos();
+      showToast(video.favorite
+        ? (synced ? "Đã thêm vào yêu thích và đồng bộ Cloud." : "Đã thêm vào yêu thích trên thiết bị.")
+        : (synced ? "Đã bỏ yêu thích và đồng bộ Cloud." : "Đã bỏ yêu thích trên thiết bị."));
+    } catch (error) {
+      showToast("Đã thay đổi trên thiết bị, nhưng Cloud chưa cập nhật. Hãy kiểm tra Rules.");
+    }
   }
 
-  function deleteVideo(id) {
+  async function deleteVideo(id) {
     const video = videos.find((item) => item.id === id);
     if (!video) return;
     if (!window.confirm(`Bạn có chắc muốn xóa video của “${video.name}” khỏi thư viện?`)) return;
     videos = videos.filter((item) => item.id !== id);
-    saveVideos();
     render();
-    showToast("Đã xóa video.");
+    try {
+      const synced = await saveVideos();
+      showToast(synced ? "Đã xóa video và đồng bộ Cloud." : "Đã xóa video trên thiết bị.");
+    } catch (error) {
+      showToast("Đã xóa trên thiết bị, nhưng Cloud chưa cập nhật. Hãy kiểm tra Rules.");
+    }
   }
 
   function setView(view) {
@@ -398,12 +637,15 @@
       const imported = source.map(normalizeVideo).filter(Boolean);
       if (source.length > 0 && imported.length === 0) throw new Error("Không tìm thấy video hợp lệ trong file.");
       if (!window.confirm(`Nhập ${imported.length} video? Thao tác này sẽ thay thế danh sách hiện tại.`)) return;
+      if (imported.length > MAX_VIDEOS) throw new Error(`Chỉ có thể đồng bộ tối đa ${MAX_VIDEOS} video.`);
       videos = imported;
-      saveVideos();
       setView("all");
       elements.search.value = "";
       render();
-      showToast(`Đã nhập ${imported.length} video.`);
+      const synced = await saveVideos();
+      showToast(synced
+        ? `Đã nhập và đồng bộ ${imported.length} video lên Cloud.`
+        : `Đã nhập ${imported.length} video trên thiết bị.`);
     } catch (error) {
       showToast(error.message || "Không thể đọc file dữ liệu.");
     } finally {
@@ -448,7 +690,29 @@
       }
     });
 
+    elements.musicLogoutButton.addEventListener("click", async () => {
+      if (!firebaseAuth || !currentUser) return;
+      elements.musicLogoutButton.disabled = true;
+      try {
+        await signOut(firebaseAuth);
+        showToast("Đã đăng xuất khỏi Metube.");
+      } catch (error) {
+        console.error("Đăng xuất thất bại:", error);
+        showToast("Không thể đăng xuất. Hãy thử lại.");
+      } finally {
+        elements.musicLogoutButton.disabled = false;
+      }
+    });
+
     render();
+
+    if (firebaseAuth) {
+      onAuthStateChanged(firebaseAuth, handleAuthState);
+    } else {
+      updateAccountUI(null);
+      setCloudStatus("Chưa cấu hình Firebase – dữ liệu chỉ lưu trên thiết bị", "error");
+      showToast("Hãy sao chép Firebase Config từ Auth.js vào music.js để bật đồng bộ Cloud.");
+    }
   }
 
   init();
