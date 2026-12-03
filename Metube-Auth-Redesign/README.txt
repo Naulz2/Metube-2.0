@@ -1,22 +1,25 @@
-METUBE AUTH REDESIGN
-====================
+METUBE PROFILE - STEP 4
 
-Files:
-- Auth.html: login/register page
-- Auth.css: responsive Metube-style visual design
-- Auth.js: view switching, show/hide password, theme toggle and front-end validation
+1. Put Profile.html, Profile.css, Profile.js beside Auth.html/Auth.css/Auth.js
+   inside the existing Metube-Auth-Redesign folder.
 
-HOW TO USE
-1. Place these three files together in your existing Auth folder.
-2. Open Auth.html with VS Code Live Server.
-3. The home-page link assumes this page is inside /Auth/ and links to ../index.html.
-   If Auth.html is in the project root, change ../index.html to index.html.
+2. Open Profile.js and replace all PASTE_YOUR_* values with the EXACT values
+   from the firebaseConfig object in your already-working Auth.js.
+   Do not paste private service-account credentials. The Firebase Web config
+   is the same client config already used by the website.
 
-IMPORTANT SECURITY NOTE
-This is a front-end interface prototype, not a real authentication system.
-It deliberately does not save account passwords in LocalStorage and does not pretend
-that login or registration succeeded. Connect Firebase Authentication or Supabase Auth
-before accepting real user accounts or passwords.
+3. Commit the three Profile files to GitHub.
 
-LocalStorage is used only for the non-sensitive display preference key:
-metube-auth-theme = dark | light
+4. Open:
+   https://naulz2.github.io/Metube-2.0/Metube-Auth-Redesign/Profile.html
+
+Features in this first profile version:
+- Redirects to Auth.html when no Firebase user is signed in.
+- Shows display name, email and Firebase UID.
+- Updates display name in Firebase Authentication.
+- Sends password-reset email to the account email.
+- Signs out and returns to the home page.
+- Light/dark appearance toggle.
+
+Avatar upload is not included yet. It requires Firebase Storage and properly
+configured Storage rules. The circle currently displays the initial of the name.

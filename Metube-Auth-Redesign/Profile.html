@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101819">
+  <meta name="description" content="Quản lý tài khoản Metube của bạn.">
+  <title>Hồ sơ tài khoản | Metube</title>
+  <link rel="stylesheet" href="Profile.css">
+  <script type="module" src="Profile.js"></script>
+</head>
+<body data-theme="dark">
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="Về trang chủ Metube">
+      <span class="brand-mark">M</span>
+      <span>metube<span class="brand-dot">.</span></span>
+    </a>
+    <div class="top-actions">
+      <a class="back-link" href="../index.html">← Về trang chủ</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện">☼</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="heading">
+      <p class="eyebrow">TÀI KHOẢN METUBE</p>
+      <h1>Hồ sơ của bạn</h1>
+      <p class="muted">Xem thông tin và quản lý tài khoản đang đăng nhập.</p>
+    </section>
+
+    <section class="profile-card" aria-labelledby="profileTitle">
+      <div class="identity">
+        <div class="avatar" id="profileAvatar" aria-hidden="true">M</div>
+        <div class="identity-text">
+          <h2 id="profileName">Đang tải...</h2>
+          <p id="profileEmail" class="muted">Đang kiểm tra tài khoản…</p>
+        </div>
+      </div>
+
+      <div class="details">
+        <div class="detail-row">
+          <span class="detail-label">Tên hiển thị</span>
+          <strong id="detailName">—</strong>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Email</span>
+          <strong id="detailEmail">—</strong>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">User UID</span>
+          <code id="detailUid">—</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-card">
+      <p class="eyebrow">THÔNG TIN CÁ NHÂN</p>
+      <h2>Đổi tên hiển thị</h2>
+      <p class="muted">Tên này sẽ được hiển thị trên trang chủ Metube.</p>
+      <form id="nameForm" class="form">
+        <label for="displayNameInput">Tên mới</label>
+        <input id="displayNameInput" name="displayName" type="text" maxlength="40" minlength="2" autocomplete="nickname" placeholder="Nhập tên bạn muốn hiển thị" required>
+        <button class="primary-button" id="saveNameButton" type="submit">Lưu thay đổi</button>
+      </form>
+      <div class="message" id="profileMessage" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="settings-card security-card">
+      <p class="eyebrow">BẢO MẬT</p>
+      <h2>Mật khẩu</h2>
+      <p class="muted">Gửi email đặt lại mật khẩu đến địa chỉ đang liên kết với tài khoản của bạn.</p>
+      <button class="secondary-button" id="resetPasswordButton" type="button">Gửi email đặt lại mật khẩu</button>
+    </section>
+
+    <div class="page-actions">
+      <button class="logout-button" id="logoutButton" type="button">Đăng xuất</button>
+    </div>
+  </main>
+
+  <footer>© <span id="currentYear"></span> Metube</footer>
+</body>
+</html>
