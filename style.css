@@ -1018,3 +1018,144 @@ a {
     gap: 16px;
   }
 }
+
+
+
+/* =================================
+   METUBE - COMPACT MOBILE NAVBAR
+================================= */
+
+@media (max-width: 650px) {
+
+  .navbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 5px;
+    padding: 9px 14px;
+  }
+
+  /* Logo: hàng 1 */
+  .navbar .logo {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 19px;
+    gap: 7px;
+  }
+
+  .navbar .logo-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  /* Tách các nút trong nav-actions thành grid item */
+  .navbar .nav-actions {
+    display: contents;
+  }
+
+  /* Nút đổi giao diện: hàng 1 */
+  #themeButton {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 7px 10px;
+    border-radius: 9px;
+  }
+
+  /* Nút đăng nhập: hàng 1 */
+  #loginLink {
+    grid-column: 3;
+    grid-row: 1;
+    padding: 8px 11px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* Tài khoản: hàng 1 */
+  #userMenu {
+    grid-column: 3;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  #userMenu[hidden] {
+    display: none !important;
+  }
+
+  /* Ẩn thông tin phụ */
+  #userMenu .user-details,
+  #userMenu .profile-link {
+    display: none;
+  }
+
+  /* Avatar nhỏ gọn */
+  #userMenu .user-avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  /* Đăng xuất không xuống dòng */
+  #logoutButton {
+    padding: 7px 9px;
+    font-size: 11px;
+    white-space: nowrap;
+    border-radius: 8px;
+  }
+
+  /* Menu: hàng 2 */
+  .navbar nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 19px;
+    width: 100%;
+    padding: 7px 0 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .navbar nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .navbar nav a {
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+}
+
+/* Điện thoại nhỏ */
+@media (max-width: 390px) {
+  .navbar {
+    padding: 8px 10px;
+    column-gap: 7px;
+  }
+
+  .navbar .logo {
+    font-size: 17px;
+  }
+
+  #themeButton {
+    padding: 6px 8px;
+  }
+
+  #logoutButton {
+    padding: 6px 7px;
+    font-size: 10px;
+  }
+
+  .navbar nav {
+    gap: 15px;
+  }
+}
