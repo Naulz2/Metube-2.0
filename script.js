@@ -140,11 +140,6 @@ onAuthStateChanged(auth, (user) => {
 
     if (user) {
 
-        // ĐÃ ĐĂNG NHẬP
-
-        loginLink.hidden = true;
-        userMenu.hidden = false;
-
         const name = user.displayName ||
             user.email?.split("@")[0] ||
             "Thành viên";
@@ -155,17 +150,22 @@ onAuthStateChanged(auth, (user) => {
         userAvatar.textContent =
             name.charAt(0).toUpperCase();
 
+        loginLink.hidden = true;
+        userMenu.hidden = false;
+
         console.log("Metube: Đã đăng nhập", user.uid);
 
     } else {
-
-        // CHƯA ĐĂNG NHẬP
 
         loginLink.hidden = false;
         userMenu.hidden = true;
 
         console.log("Metube: Chưa đăng nhập");
     }
+
+    // Chỉ hiện giao diện sau khi Firebase đã kiểm tra xong
+    document.body.classList.remove("auth-pending");
+
 });
 
 // ĐĂNG XUẤT

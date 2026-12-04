@@ -586,3 +586,324 @@ body.light .navbar {
 .profile-link:hover {
     background: var(--card);
 }
+
+/* AUTH INITIALIZATION */
+.auth-pending .nav-actions {
+    visibility: hidden;
+}
+
+
+/*Tối ưu CSS cho điện thoại*/
+
+/* =================================
+   METUBE MOBILE OPTIMIZATION 2.0
+   ================================= */
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+img {
+    max-width: 100%;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+
+    .navbar {
+        padding: 15px 4%;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    nav {
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .hero {
+        padding: 65px 5%;
+        gap: 35px;
+    }
+
+    .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+
+    body {
+        font-size: 14px;
+    }
+
+    /* NAVBAR */
+    .navbar {
+        padding: 12px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+    nav {
+        order: 3;
+        width: 100%;
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        gap: 22px;
+        padding: 8px 0;
+        scrollbar-width: none;
+    }
+
+    nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    nav a {
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .nav-actions {
+        margin-left: auto;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .icon-button {
+        padding: 9px 12px;
+    }
+
+    .login-button,
+    .logout-button,
+    .profile-link {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
+    /* USER ACCOUNT */
+    .user-menu {
+        width: 100%;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    .user-info {
+        margin-right: auto;
+        min-width: 0;
+    }
+
+    .user-details {
+        max-width: 135px;
+        min-width: 0;
+    }
+
+    .user-details span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* HERO */
+    .hero {
+        padding: 48px 18px;
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .hero h1 {
+        font-size: clamp(34px, 9vw, 43px);
+        line-height: 1.15;
+    }
+
+    .hero-content > p {
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    /* SEARCH */
+    .search-box {
+        flex-direction: row;
+        padding: 6px;
+        gap: 5px;
+    }
+
+    .search-box input {
+        min-width: 0;
+        padding: 11px 8px;
+        font-size: 13px;
+    }
+
+    .search-box button {
+        width: auto;
+        padding: 11px 13px;
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    .hero-buttons {
+        gap: 10px;
+    }
+
+    .primary-button,
+    .secondary-button {
+        flex: 1;
+        text-align: center;
+        padding: 12px 10px;
+        font-size: 13px;
+    }
+
+    /* CLOCK */
+    .clock-card,
+    .welcome-card {
+        padding: 24px;
+        border-radius: 19px;
+    }
+
+    .clock-card h2 {
+        font-size: 36px;
+    }
+
+    /* SECTIONS */
+    .section {
+        padding: 42px 18px;
+    }
+
+    .section-heading {
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .section-heading h2 {
+        font-size: 27px;
+    }
+
+    .section-heading p {
+        font-size: 13px;
+    }
+
+    /* FEATURE CARDS */
+    .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .feature-card {
+        padding: 18px 14px;
+        border-radius: 17px;
+        min-width: 0;
+    }
+
+    .card-icon {
+        font-size: 28px;
+        margin-bottom: 12px;
+    }
+
+    .feature-card h3 {
+        font-size: 16px;
+        margin: 10px 0;
+    }
+
+    .feature-card p {
+        font-size: 12px;
+        line-height: 1.6;
+        min-height: 0;
+    }
+
+    .feature-card a {
+        font-size: 12px;
+        margin-top: 14px;
+    }
+
+    /* VIDEO */
+    .video-placeholder {
+        min-height: 220px;
+        border-radius: 18px;
+        padding: 20px;
+    }
+
+    .video-content p {
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    /* MINI GAME */
+    .game-card {
+        padding: 25px 16px;
+        border-radius: 18px;
+    }
+
+    .game-card button {
+        min-height: 46px;
+        padding: 12px 25px;
+    }
+
+    /* ABOUT */
+    .about-section {
+        padding: 65px 20px;
+    }
+
+    .about-section h2 {
+        font-size: 29px;
+    }
+
+    .about-section p {
+        font-size: 13px;
+    }
+
+    footer {
+        padding: 24px 15px;
+        font-size: 12px;
+    }
+}
+
+/* SMALL PHONES */
+@media (max-width: 380px) {
+
+    .user-details {
+        max-width: 105px;
+    }
+
+    .profile-link,
+    .logout-button {
+        padding: 8px 9px;
+        font-size: 11px;
+    }
+
+    .feature-card {
+        padding: 15px 11px;
+    }
+
+    .feature-card h3 {
+        font-size: 14px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
