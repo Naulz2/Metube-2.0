@@ -249,7 +249,7 @@ if (firebaseConfigReady) {
     }
 
     if (!currentUser || !firestoreDb) return false;
-
+    
     try {
       await writeLibraryToCloud();
       setCloudStatus("Đã đồng bộ lên tài khoản", "online");
