@@ -9,6 +9,7 @@ import {
   collection,
   doc,
   getDocs,
+  deleteDoc,
   writeBatch,
   Timestamp,
   serverTimestamp
@@ -198,24 +199,33 @@ if (firebaseConfigReady) {
     }
   }
 
+
   async function writeLibraryToCloud() {
     if (!currentUser || !firestoreDb) return false;
+
     if (videos.length > MAX_VIDEOS) {
-      throw new Error(`Thư viện hiện giới hạn ${MAX_VIDEOS} video để đồng bộ an toàn.`);
+      throw new Error(
+        `Thư viện hiện giới hạn ${MAX_VIDEOS} video để đồng bộ an toàn.`
+      );
     }
 
-    const libraryRef = collection(firestoreDb, "users", currentUser.uid, "musicLibrary");
-    const existing = await getDocs(libraryRef);
-    const currentIds = new Set(videos.map((video) => video.id));
     const batch = writeBatch(firestoreDb);
 
-    existing.forEach((snapshot) => {
-      if (!currentIds.has(snapshot.id)) batch.delete(snapshot.ref);
-    });
-
+    // Chỉ thêm hoặc cập nhật video.
+    // Không tự động xóa tài liệu đang tồn tại trên Cloud.
     videos.forEach((video) => {
-      const videoRef = doc(firestoreDb, "users", currentUser.uid, "musicLibrary", video.id);
-      const createdAt = Timestamp.fromMillis(Number(video.createdAt) || Date.now());
+      const videoRef = doc(
+        firestoreDb,
+        "users",
+        currentUser.uid,
+        "musicLibrary",
+        video.id
+      );
+
+      const createdAt = Timestamp.fromMillis(
+        Number(video.createdAt) || Date.now()
+      );
+
       batch.set(videoRef, {
         id: video.id,
         name: video.name,
@@ -229,6 +239,7 @@ if (firebaseConfigReady) {
     await batch.commit();
     return true;
   }
+
 
   async function saveVideos() {
     saveLocalVideos();
@@ -597,19 +608,62 @@ if (firebaseConfigReady) {
     }
   }
 
+
   async function deleteVideo(id) {
     const video = videos.find((item) => item.id === id);
     if (!video) return;
-    if (!window.confirm(`Bạn có chắc muốn xóa video của “${video.name}” khỏi thư viện?`)) return;
+
+    if (!window.confirm(
+      `Bạn có chắc muốn xóa video của “${video.name}” khỏi thư viện?`
+    )) return;
+
+    const previousVideos = videos.map((item) => ({ ...item }));
+
     videos = videos.filter((item) => item.id !== id);
     render();
+
     try {
-      const synced = await saveVideos();
-      showToast(synced ? "Đã xóa video và đồng bộ Cloud." : "Đã xóa video trên thiết bị.");
+      const localSaved = saveLocalVideos();
+
+      if (!localSaved) {
+        throw new Error("Không thể lưu thay đổi trên thiết bị.");
+      }
+
+      if (currentUser && firestoreDb) {
+        const videoRef = doc(
+          firestoreDb,
+          "users",
+          currentUser.uid,
+          "musicLibrary",
+          id
+        );
+
+        await deleteDoc(videoRef);
+
+        setCloudStatus("Đã đồng bộ lên tài khoản", "online");
+        showToast("Đã xóa video trên thiết bị và Cloud.");
+      } else {
+        showToast("Đã xóa video trên thiết bị.");
+      }
     } catch (error) {
-      showToast("Đã xóa trên thiết bị, nhưng Cloud chưa cập nhật. Hãy kiểm tra Rules.");
+      console.error("Xóa video thất bại:", error);
+
+      // Khôi phục danh sách nếu thao tác thất bại.
+      videos = previousVideos;
+      saveLocalVideos();
+      render();
+
+      setCloudStatus(
+        "Xóa thất bại – dữ liệu đã được khôi phục cục bộ",
+        "error"
+      );
+
+      showToast(
+        "Không thể hoàn tất thao tác xóa. Đã khôi phục danh sách trên thiết bị."
+      );
     }
   }
+
 
   function setView(view) {
     currentView = view;
