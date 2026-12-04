@@ -641,31 +641,116 @@ if (firebaseConfigReady) {
     showToast("Đã xuất bản sao dữ liệu JSON.");
   }
 
+
   async function importData(file) {
     if (!file) return;
+
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
       const source = Array.isArray(parsed) ? parsed : parsed.videos;
-      if (!Array.isArray(source)) throw new Error("File không chứa danh sách video hợp lệ.");
+
+      if (!Array.isArray(source)) {
+        throw new Error("File không chứa danh sách video hợp lệ.");
+      }
+
+      // Chuẩn hóa và thống kê dữ liệu
       const imported = source.map(normalizeVideo).filter(Boolean);
-      if (source.length > 0 && imported.length === 0) throw new Error("Không tìm thấy video hợp lệ trong file.");
-      if (!window.confirm(`Nhập ${imported.length} video? Thao tác này sẽ thay thế danh sách hiện tại.`)) return;
-      if (imported.length > MAX_VIDEOS) throw new Error(`Chỉ có thể đồng bộ tối đa ${MAX_VIDEOS} video.`);
-      videos = imported;
+      const invalidCount = source.length - imported.length;
+
+      if (source.length > 0 && imported.length === 0) {
+        throw new Error("Không tìm thấy video hợp lệ trong file.");
+      }
+
+      // Tạo bản sao thư viện hiện tại để tránh thay đổi dữ liệu
+      // nếu quá trình kiểm tra gặp lỗi.
+      const merged = videos.map(video => ({ ...video }));
+
+      // Tra cứu video hiện có bằng YouTube Video ID
+      const videoIndex = new Map(
+        merged.map((video, index) => [video.videoId, index])
+      );
+
+      let addedCount = 0;
+      let duplicateCount = 0;
+
+      for (const video of imported) {
+        const existingIndex = videoIndex.get(video.videoId);
+
+        if (existingIndex !== undefined) {
+          // Video đã tồn tại: không thêm bản sao.
+          duplicateCount++;
+
+          // Không làm mất trạng thái yêu thích đã có.
+          if (video.favorite) {
+            merged[existingIndex].favorite = true;
+          }
+
+          continue;
+        }
+
+        // Tránh trùng ID tài liệu Firestore.
+        const usedIds = new Set(merged.map(item => item.id));
+
+        if (usedIds.has(video.id)) {
+          video.id = makeId();
+        }
+
+        videoIndex.set(video.videoId, merged.length);
+        merged.push(video);
+        addedCount++;
+      }
+
+      // Kiểm tra giới hạn trước khi ghi dữ liệu
+      if (merged.length > MAX_VIDEOS) {
+        throw new Error(
+          `Sau khi gộp sẽ có ${merged.length} video, vượt giới hạn ${MAX_VIDEOS} video. Không có dữ liệu nào bị thay đổi.`
+        );
+      }
+
+      const message =
+        `Tìm thấy ${source.length} mục trong file.\n\n` +
+        `Video mới: ${addedCount}\n` +
+        `Video trùng: ${duplicateCount}\n` +
+        `Video không hợp lệ: ${invalidCount}\n\n` +
+        `Thư viện hiện tại: ${videos.length} video\n` +
+        `Sau khi gộp: ${merged.length} video\n\n` +
+        `Bạn có muốn tiếp tục gộp dữ liệu không?`;
+
+      if (!window.confirm(message)) return;
+
+      // Chỉ cập nhật thư viện sau khi đã kiểm tra hoàn tất.
+      videos = merged;
+
       setView("all");
       elements.search.value = "";
       render();
+
       const synced = await saveVideos();
-      showToast(synced
-        ? `Đã nhập và đồng bộ ${imported.length} video lên Cloud.`
-        : `Đã nhập ${imported.length} video trên thiết bị.`);
+
+      const resultMessage =
+        `Đã gộp thành công!\n` +
+        `Thêm mới: ${addedCount}\n` +
+        `Video trùng: ${duplicateCount}\n` +
+        `Không hợp lệ: ${invalidCount}\n` +
+        `Tổng thư viện: ${videos.length} video`;
+
+      showToast(
+        synced
+          ? `Đã gộp ${addedCount} video mới và đồng bộ Cloud.`
+          : `Đã gộp ${addedCount} video trên thiết bị.`
+      );
+
+      console.info("Kết quả nhập Music Library:", resultMessage);
+
     } catch (error) {
+      console.error("Lỗi nhập Music Library:", error);
       showToast(error.message || "Không thể đọc file dữ liệu.");
     } finally {
       elements.importFile.value = "";
     }
   }
+
 
   function applyTheme(theme) {
     const isLight = theme === "light";
