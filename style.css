@@ -907,3 +907,114 @@ a {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+
+/* ==================================
+   METUBE - MOBILE NAVBAR OPTIMIZATION
+================================== */
+
+@media (max-width: 650px) {
+
+  header.navbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    min-height: auto;
+  }
+
+  /* Logo */
+  .navbar .logo {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  /* Khu vực nút giao diện và tài khoản */
+  .nav-actions {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  /* Không cho tài khoản bị xuống dòng */
+  .user-menu {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .user-menu #logoutButton {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Ẩn email để tiết kiệm chiều ngang */
+  .user-menu #accountEmail {
+    display: none;
+  }
+
+  .user-menu #accountName {
+    display: block;
+    max-width: 85px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Menu điều hướng nằm ở hàng thứ hai */
+  .navbar nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 20px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    padding: 8px 0 4px;
+    scrollbar-width: none;
+  }
+
+  .navbar nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .navbar nav a {
+    flex-shrink: 0;
+  }
+}
+
+/* Điện thoại màn hình rất hẹp */
+@media (max-width: 390px) {
+  header.navbar {
+    padding: 10px 12px;
+    gap: 7px;
+  }
+
+  .nav-actions {
+    gap: 5px;
+  }
+
+  .user-menu {
+    gap: 5px;
+  }
+
+  .user-menu #accountName {
+    max-width: 65px;
+  }
+
+  .navbar nav {
+    gap: 16px;
+  }
+}
