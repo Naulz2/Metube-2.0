@@ -345,3 +345,28 @@ body.light .music-avatar { color: #fff; }
   .top-actions #musicProfileLink, .top-actions #musicLogoutButton { display: none; }
   .top-actions #musicLoginLink { padding: 0 9px; font-size: 9px; }
 }
+
+
+/* Nút đóng video nằm ngoài khung YouTube */
+.frame-close {
+  position: static;
+  display: block;
+  width: auto;
+  height: 30px;
+  margin: 0 0 10px auto;
+  padding: 0 12px;
+
+  border: 1px solid var(--line);
+  border-radius: 8px;
+
+  background: var(--surface-2);
+  color: var(--text);
+
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.frame-close:hover {
+  background: var(--surface-3);
+  border-color: var(--accent);
+}

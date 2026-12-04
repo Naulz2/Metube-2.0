@@ -95,7 +95,7 @@ if (firebaseConfigReady) {
 
   let currentUser = null;
   let storageKey = GUEST_STORAGE_KEY;
-  let videos = loadVideos(storageKey, true);
+  let videos = [];
   let currentView = "all";
   let editingId = null;
   let toastTimer = null;
@@ -438,8 +438,10 @@ if (firebaseConfigReady) {
     return card;
   }
 
+
   function loadPlayer(frame, video) {
     const iframe = document.createElement("iframe");
+
     iframe.src = `https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&rel=0`;
     iframe.title = `Video YouTube của ${video.name}`;
     iframe.loading = "lazy";
@@ -450,16 +452,28 @@ if (firebaseConfigReady) {
     const closeButton = document.createElement("button");
     closeButton.type = "button";
     closeButton.className = "frame-close";
-    closeButton.textContent = "×";
+    closeButton.textContent = "× Đóng video";
     closeButton.setAttribute("aria-label", "Đóng video");
+
     closeButton.addEventListener("click", () => {
       const card = frame.closest(".video-card");
-      const replacement = createCard(video);
-      card.replaceWith(replacement);
+      if (card) {
+        card.replaceWith(createCard(video));
+      }
     });
 
-    frame.replaceChildren(iframe, closeButton);
+    // Chỉ đặt iframe trong khung video.
+    frame.replaceChildren(iframe);
+
+    // Đưa nút đóng xuống dưới video.
+    const card = frame.closest(".video-card");
+    const content = card?.querySelector(".card-content");
+
+    if (content) {
+      content.prepend(closeButton);
+    }
   }
+
 
   function render() {
     const visible = getVisibleVideos();
@@ -704,14 +718,23 @@ if (firebaseConfigReady) {
       }
     });
 
-    render();
-
     if (firebaseAuth) {
+      // Chờ Firebase xác định tài khoản rồi mới hiển thị thư viện.
       onAuthStateChanged(firebaseAuth, handleAuthState);
     } else {
+      // Nếu chưa có Firebase thì sử dụng thư viện khách.
       updateAccountUI(null);
-      setCloudStatus("Chưa cấu hình Firebase – dữ liệu chỉ lưu trên thiết bị", "error");
-      showToast("Hãy sao chép Firebase Config từ Auth.js vào music.js để bật đồng bộ Cloud.");
+
+      storageKey = GUEST_STORAGE_KEY;
+      videos = loadVideos(storageKey, true);
+
+      setCloudStatus(
+        "Chưa cấu hình Firebase – dữ liệu chỉ lưu trên thiết bị",
+        "error"
+      );
+
+      render();
+      showToast("Firebase chưa được cấu hình. Đang sử dụng thư viện Local.");
     }
   }
 
